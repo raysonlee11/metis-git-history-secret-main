@@ -1,18 +1,36 @@
 FROM ubuntu:22.04
-RUN apt-get update && apt-get install -y --no-install-recommends git bash ca-certificates && rm -rf /var/lib/apt/lists/*
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    ca-certificates \
+    bash \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN useradd -m -s /bin/bash student
-COPY --chown=student:student --chmod=644 home/notes.txt /home/student/notes.txt
-COPY --chown=student:student --chmod=644 home/project/app.py /home/student/project/app.py
-COPY --chown=student:student --chmod=644 home/project/config.example.env /home/student/project/config.example.env
-RUN git config --system --add safe.directory /home/student/project && \
-    git -C /home/student/project init -b main && \
-    git -C /home/student/project config user.name "dev" && \
-    git -C /home/student/project config user.email "dev@example.com" && \
-    echo "SECRET_API_KEY=metis{git_history_never_forgets}" > /home/student/project/secret.env && \
-    git -C /home/student/project add . && \
-    git -C /home/student/project commit -m "init project" && \
-    git -C /home/student/project rm /home/student/project/secret.env && \
-    git -C /home/student/project commit -m "remove secret.env" && \
-    chown -R student:student /home/student/project
+
 WORKDIR /home/student
+
+COPY --chown=student:student notes.txt /home/student/notes.txt
+
+RUN mkdir -p /home/student/project && cd /home/student/project \
+    && git init -b main \
+    && git config user.name "Developer" \
+    && git config user.email "dev@example.local" \
+    && printf "print('app running')\n" > app.py \
+    && printf "APP_ENV=staging\n" > config.example.env \
+    && git add app.py config.example.env \
+    && git commit -m "chore: init project files" \
+    && printf "API_SECRET=metis{git_history_never_forgets}\n" > secret.env \
+    && git add secret.env \
+    && git commit -m "feat: add staging secret config" \
+    && git rm secret.env \
+    && git commit -m "fix: remove secret.env from working tree" \
+    && chown -R student:student /home/student \
+    && chmod 755 /home/student /home/student/project \
+    && chmod -R u+rwX,go+rX /home/student/project
+
 USER student
+WORKDIR /home/student/project
+CMD ["/bin/bash"]
