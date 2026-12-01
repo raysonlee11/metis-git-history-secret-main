@@ -12,7 +12,7 @@ RUN useradd -m -s /bin/bash student
 
 WORKDIR /home/student
 
-COPY --chown=student:student notes.txt /home/student/notes.txt
+RUN printf "任務提示：\n專案目錄位於 /home/student/project。\n請使用 git log 與 git show 追查歷史提交紀錄，找出曾被加入又移除的測試金鑰 Flag。\n" > /home/student/notes.txt
 
 RUN mkdir -p /home/student/project && cd /home/student/project \
     && git init -b main \

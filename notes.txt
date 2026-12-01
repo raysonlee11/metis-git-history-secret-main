@@ -1,0 +1,3 @@
+任務提示：
+專案目錄位於 /home/student/project。
+請使用 git log 與 git show 追查歷史提交紀錄，找出曾被加入又移除的測試金鑰 Flag。
