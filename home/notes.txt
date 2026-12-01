@@ -1,0 +1,1 @@
+工程師回報專案資料夾 /home/student/project 裡曾誤存一組測試金鑰，雖然最新檔案已刪除，但請用 git log 與 git show 追查歷史提交找出 Flag。
